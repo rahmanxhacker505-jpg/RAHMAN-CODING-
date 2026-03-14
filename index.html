@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Rahman Voice Coding AI</title>
+<style>
+body{
+    background:#0f172a;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+    padding:40px;
+}
+textarea{
+    width:80%;
+    height:120px;
+    padding:10px;
+    border-radius:10px;
+}
+button{
+    padding:10px 25px;
+    margin:5px;
+    background:#22c55e;
+    border:none;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+}
+pre{
+    background:#020617;
+    padding:20px;
+    border-radius:10px;
+    text-align:left;
+    white-space:pre-wrap;
+}
+</style>
+</head>
+<body>
+
+<h1>⚡ Rahman Voice Coding AI</h1>
+
+<textarea id="question" placeholder="Ask coding question or use voice"></textarea>
+<br>
+
+<button onclick="startVoice()">🎤 Voice</button>
+<button onclick="generate()">Generate Code</button>
+
+<h2>Generated Code</h2>
+<pre id="result"></pre>
+
+<script>
+// 🎤 Voice Recognition
+function startVoice(){
+    const recognition = new(window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang="en-US";
+    recognition.start();
+    recognition.onresult = function(event){
+        let text = event.results[0][0].transcript;
+        document.getElementById("question").value = text;
+    }
+}
+
+// ⚡ Generate Code
+async function generate(){
+    let question = document.getElementById("question").value;
+    let res = await fetch("/generate",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({question:question})
+    });
+    let data = await res.json();
+    document.getElementById("result").textContent = data.code;
+}
+</script>
+
+</body>
+</html>
